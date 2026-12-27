@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow">
+<title>Recover Cinema library · News Station Technologies</title>
+<style>
+body{margin:0;background:#0c0c0e;color:#f5f5f7;font:17px/1.56 system-ui}main{margin:10vh auto;padding:1.6rem;max-width:36rem}
+h1{line-height:1.14;font-size:clamp(2rem,6vw,3rem);margin:.6rem 0 2rem}small{color:#fdcd46;letter-spacing:.14em;font-weight:700}
+p{color:#cdccd2}strong{display:block;margin:1.8rem 0 .8rem}button{background:#fdcd46;border:0;padding:.9rem 1.2rem;border-radius:.5rem;color:#17130a;font:inherit;font-weight:bold;cursor:pointer}button:disabled{opacity:.5;cursor:default}a{color:#fdcd46}
+</style></head>
+<body><main>
+<small>NEWS STATION TECHNOLOGIES</small>
+<h1>Recover your Cinema library</h1>
+<p>Open this page in the browser and profile where you saved your movies. Your library stays on this device. The backup can contain private links, so keep it somewhere safe.</p>
+<strong id="state" role="status">Checking this browser…</strong>
+<button id="backup" disabled>Download library backup</button>
+<p>In your private Studio, open <b>Cinema Manager</b> and select <b>Restore library</b>. Choose the downloaded JSON file. Restore only works with an empty library, and your original copy stays here.</p>
+<a href="./">Open NSTV One</a>
+</main>
+<script>
+const statusLine=document.getElementById('state');
+const backup=document.getElementById('backup');
+try {
+  const raw=localStorage.getItem('newsos-cinema-library') || '[]';
+  const rows=JSON.parse(raw);
+  if(!Array.isArray(rows)) throw Error();
+  statusLine.textContent=rows.length ? rows.length+' saved '+(rows.length===1?'movie':'movies')+' found in this browser.' : 'No movies found here. Try the browser profile you used before.';
+  if(rows.length){
+    backup.disabled=false;
+    backup.addEventListener('click',()=>{
+      const file=new Blob([raw],{type:'application/json'});
+      const link=document.createElement('a');
+      link.href=URL.createObjectURL(file);
+      link.download='NewsOS-library.json';
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+    });
+  }
+} catch {
+  statusLine.textContent='Could not read this browser’s library. Keep your site data and check that storage is enabled.';
+}
+</script></body></html>
